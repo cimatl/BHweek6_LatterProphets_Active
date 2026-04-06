@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BH Week 6 In-Class Interactive App</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5f0;--card:#fff;--muted:#f0ede6;--ink:#1a1814;--ink2:#5a5650;--ink3:#8f8a84;
+  --line:rgba(26,24,20,.12);--blue:#2a4a8a;--blueLite:#e8edf8;--green:#2a6a4a;--greenLite:#e8f5ee;
+  --gold:#b07830;--goldLite:#fdf3e3;--purple:#5a2a8a;--purpleLite:#f0e8f8;--red:#8a2a2a;--redLite:#fceaea;
+  --radius:12px;--shadow:0 10px 25px rgba(26,24,20,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 'DM Sans',sans-serif}
+button,input,textarea,select{font:inherit}
+.header{position:sticky;top:0;z-index:50;background:var(--ink);color:#f7f5f0;border-bottom:1px solid rgba(255,255,255,.08)}
+.header-inner{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand-title{font-family:'Libre Baskerville',serif;font-size:15px;font-weight:700}
+.brand-sub{font-size:11px;color:rgba(247,245,240,.58)}
+.langs{display:flex;gap:6px}
+.lang-btn{border:1px solid rgba(247,245,240,.22);background:rgba(247,245,240,.08);color:#f7f5f0;padding:6px 10px;border-radius:8px;cursor:pointer}
+.lang-btn.active{background:rgba(247,245,240,.22)}
+.topbar{position:sticky;top:58px;z-index:45;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow:auto}
+.tab-btn{background:none;border:none;padding:11px 12px;color:var(--ink2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 36px}
+.hero{background:linear-gradient(135deg,#171512,#2a4a8a);color:#f7f5f0;border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+.hero .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,245,240,.58);margin-bottom:4px}
+.hero h1{margin:0 0 6px;font:700 26px/1.25 'Libre Baskerville',serif}
+.hero p{margin:0;color:rgba(247,245,240,.82);max-width:920px}
+.panel{display:none}
+.panel.active{display:block}
+.grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-head{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--muted)}
+.card-body{padding:16px}
+.kicker{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-bottom:3px}
+.card-title{font:700 16px/1.35 'Libre Baskerville',serif;margin:0}
+.card p{margin:0 0 10px}
+.note{background:var(--goldLite);border:1px solid rgba(176,120,48,.22);border-radius:10px;padding:11px 12px;color:var(--ink2)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ctrl{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:9px;cursor:pointer}
+.ctrl.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctrl.warn{background:var(--redLite);border-color:rgba(138,42,42,.18);color:var(--red)}
+.session-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.text-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.text-top{padding:16px 16px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#f9f7f2)}
+.ref{display:inline-flex;align-items:center;gap:6px;background:var(--blueLite);color:var(--blue);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin-bottom:8px}
+.text-title{font:700 18px/1.35 'Libre Baskerville',serif;margin:0 0 6px}
+.text-desc{color:var(--ink2);font-size:13px}
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.ctx{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--muted)}
+.ctx .label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink3);margin-bottom:4px}
+.ctx .value{font-size:12.5px;color:var(--ink)}
+.text-body{padding:15px 16px 16px}
+.workflow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.step{padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff}
+.step.exe{background:var(--blueLite);color:var(--blue);border-color:rgba(42,74,138,.18)}
+.step.her{background:var(--greenLite);color:var(--green);border-color:rgba(42,106,74,.18)}
+.step.int{background:var(--purpleLite);color:var(--purple);border-color:rgba(90,42,138,.16)}
+.question{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.question:last-child{margin-bottom:0}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:7px}
+.qtype{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.qtype.exe{background:var(--blueLite);color:var(--blue)}
+.qtype.her{background:var(--greenLite);color:var(--green)}
+.qfocus{font-size:11px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.qtext{font-size:13.5px;color:var(--ink);margin-bottom:7px}
+.qguide{font-size:12px;color:var(--ink2);background:var(--muted);border-radius:8px;padding:8px 9px;margin-bottom:8px}
+textarea.answer{width:100%;min-height:92px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fcfbf8;color:var(--ink)}
+textarea.answer:focus{outline:2px solid rgba(42,74,138,.13);border-color:rgba(42,74,138,.28)}
+.integration{margin-top:12px;padding:12px;border-radius:12px;background:var(--purpleLite);border:1px solid rgba(90,42,138,.16)}
+.integration .ititle{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple);margin-bottom:6px}
+.integration textarea{background:#fff}
+.progress-shell{height:12px;background:var(--muted);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),#5a2a8a)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{background:var(--muted);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.stat-num{font:700 22px/1 'Libre Baskerville',serif;margin-bottom:4px}
+.stat-label{font-size:12px;color:var(--ink2)}
+.mini-list{display:grid;gap:10px}
+.mini{padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.mini-title{font-weight:700;color:var(--ink);margin-bottom:3px}
+.mini-desc{font-size:12.5px;color:var(--ink2)}
+.footer-note{margin-top:18px;color:var(--ink3);font-size:12px;text-align:center}
+
+.day-shell{display:grid;gap:14px}
+.day-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.day-subtab{background:#fff;border:1px solid var(--line);color:var(--ink2);padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:700;box-shadow:var(--shadow)}
+.day-subtab.active{background:var(--blueLite);color:var(--blue);border-color:rgba(42,74,138,.22)}
+.day-subpanel{display:none}
+.day-subpanel.active{display:block}
+.day-subpanel .text-card{margin-top:2px}
+.subtab-note{font-size:12.5px;color:var(--ink2);margin:0 0 12px;line-height:1.65}
+
+.student-guide{margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f5ef);overflow:hidden}
+.sg-head{padding:13px 14px;border-bottom:1px solid var(--line);background:var(--muted)}
+.sg-title{font:700 15px/1.35 'Libre Baskerville',serif;margin:0 0 4px;color:var(--ink)}
+.sg-sub{font-size:12px;color:var(--ink2);line-height:1.6}
+.sg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+.sg-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.sg-box.full{grid-column:1/-1}
+.sg-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--ink3);margin-bottom:5px}
+.sg-box-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px;line-height:1.45}
+.sg-text{font-size:12.5px;color:var(--ink2);line-height:1.65}
+.sg-list{margin:0;padding-left:18px}
+.sg-list li{font-size:12.5px;color:var(--ink2);line-height:1.65;margin-bottom:4px}
+.sg-callout{border-radius:12px;padding:12px 13px;margin:12px 14px 0;border:1px solid rgba(90,42,138,.16);background:var(--purpleLite)}
+.sg-callout.red{background:var(--redLite);border-color:rgba(138,42,42,.18)}
+.sg-callout.gold{background:var(--goldLite);border-color:rgba(176,120,48,.22)}
+.sg-callout .sg-label{color:var(--purple)}
+.sg-callout.red .sg-label{color:var(--red)}
+.sg-callout.gold .sg-label{color:var(--gold)}
+textarea.guide-answer{width:100%;min-height:78px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fcfbf8;color:var(--ink);margin-top:8px}
+textarea.guide-answer:focus{outline:2px solid rgba(42,74,138,.13);border-color:rgba(42,74,138,.28)}
+.sg-pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.sg-pill{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--surface2);color:var(--ink2)}
+.sg-pill.blue{background:var(--blueLite);color:var(--blue);border-color:rgba(42,74,138,.18)}
+.sg-pill.green{background:var(--greenLite);color:var(--green);border-color:rgba(42,106,74,.18)}
+.sg-pill.gold{background:var(--goldLite);color:var(--gold);border-color:rgba(176,120,48,.18)}
+.sg-pill.purple{background:var(--purpleLite);color:var(--purple);border-color:rgba(90,42,138,.16)}
+.toggle-stack{display:grid;gap:10px}
+.toggle-section{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.toggle-section summary{list-style:none;cursor:pointer;padding:13px 15px;background:linear-gradient(180deg,#fff,#f9f7f2);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toggle-section summary::-webkit-details-marker{display:none}
+.toggle-kicker{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-bottom:3px}
+.toggle-title{font:700 15px/1.35 'Libre Baskerville',serif;color:var(--ink);margin:0}
+.toggle-summary-text{font-size:12px;color:var(--ink2);margin-top:3px}
+.toggle-arrow{font-size:16px;color:var(--ink3);transition:transform .2s ease;flex-shrink:0}
+.toggle-section[open] .toggle-arrow{transform:rotate(180deg)}
+.toggle-body{padding:14px 15px;border-top:1px solid var(--line);background:#fff}
+.section-note{font-size:12.5px;color:var(--ink2);margin-bottom:10px;line-height:1.65}
+
+@media (max-width:1050px){
+  .session-grid{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .sg-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .ctx-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .header-inner{align-items:flex-start;flex-direction:column}
+  .topbar{top:74px}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <div class="brand-title" id="brandTitle"></div>
+      <div class="brand-sub" id="brandSub"></div>
+    </div>
+    <div class="langs">
+      <button class="lang-btn active" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="ko">한국어</button>
+    </div>
+  </div>
+</header>
+<nav class="topbar">
+  <div class="topbar-inner" id="tabs"></div>
+</nav>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow" id="heroEyebrow"></div>
+    <h1 id="heroTitle"></h1>
+    <p id="heroText"></p>
+  </section>
+
+  <section class="panel active" id="panel-overview"></section>
+  <section class="panel" id="panel-tuesday"></section>
+  <section class="panel" id="panel-friday"></section>
+  <section class="panel" id="panel-workspace"></section>
+
+  <div class="footer-note" id="footerNote"></div>
+</main>
+
+<script>
+const ui = {
+  en: {
+    brandTitle: 'Biblical Hermeneutics — Week 6 In-Class App',
+    brandSub: 'GEK20070-01 · Old Testament Narrative · Student-Only In-Class Learning',
+    heroEyebrow: 'Chapter 5 Active Learning',
+    heroTitle: 'Old Testament Narrative: In-Class Interactive Learning App',
+    heroText: 'This student-only in-class app converts Week 6 from pre-class theory into collaborative interpretation. Students work through six core Old Testament narrative texts with two exegetical and two hermeneutical questions each, while also tracing how their reading, thinking, and final output sentence are formed inside historical, literary, and cultural context.',
+    tabs: { overview:'Overview', tuesday:'Tuesday', friday:'Friday', workspace:'Workspace' },
+    overview: {
+      flowTitle: 'How to Use This App in Class',
+      flowSub: 'A student-only Tuesday/Friday workflow that helps you see how exegesis and interpretation form',
+      flowItems: [
+        ['Step 1', 'Read the core text aloud in group, then locate the historical, literary, and cultural cues before jumping to application.'],
+        ['Step 2', 'Work through the two exegetical questions first. Stay inside the text world and observe how the narrative works.'],
+        ['Step 3', 'Move to the two hermeneutical questions. Bridge the narrative claim into contemporary formation, community, and embodied practice.'],
+        ['Step 4', 'Use the integration box at the bottom of each text to synthesize WHERE the story unfolds, WHO is being formed, and WHAT the narrative calls the community to discern or embody.']
+      ],
+      rightTitle: 'Session Design',
+      rightSub: 'Three texts on Tuesday, three texts on Friday',
+      day1: 'Tuesday texts: Genesis 22; Judges 4; Ruth 1',
+      day2: 'Friday texts: 2 Samuel 11; 1 Kings 18; Genesis 50',
+      note: 'All student writing autosaves in the browser. Use Export Notes at the end of class if you want a backup file.',
+      toolsTitle: 'What Each Text Card Includes',
+      tools: [
+        ['Historical context', 'Time, covenant setting, political tension, or social reality shaping the story.'],
+        ['Literary context', 'Scene flow, character movement, repetition, irony, plot tension, and narrative emphasis.'],
+        ['Cultural context', 'Honor/shame, kinship, kingship, sacrifice, patronage, fertility, or prophetic authority as relevant.'],
+        ['2 exegetical questions', 'Questions that keep students inside the original narrative world before importing contemporary assumptions.'],
+        ['2 hermeneutical questions', 'Questions that help students move from textual meaning toward community formation and contemporary discernment.']
+      ],
+      progressTitle: 'Class Progress',
+      progressSub: 'This updates as students type.',
+      buttons: { export:'Export Notes', reset:'Reset All Notes' }
+    },
+    workspace: {
+      title:'Shared Workspace',
+      sub:'Use this section for final synthesis, plenary reporting, or instructor wrap-up.',
+      prompt1:'Across all six texts, what repeated patterns of divine action, human failure, reversal, and covenant purpose are becoming visible?',
+      prompt2:'Which narrative most challenged your group’s assumptions, and why?',
+      prompt3:'What should the class carry from exegesis into hermeneutics without moralizing or flattening the text?'
+    },
+    footer: 'Built for in-class active learning. Notes remain in this browser unless you reset or clear storage.',
+    labels: {
+      workflowExe:'Exegetical', workflowHer:'Hermeneutical', workflowInt:'Integration',
+      historical:'Historical Context', literary:'Literary Context', cultural:'Cultural Context',
+      exe:'Exe Question', her:'Her Question', answer:'Student Notes', guide:'Discussion cue',
+      integration:'Synthesis / Group Integration', integrationPrompt:'Summarize the passage by tracing WHERE the action unfolds, WHO is centered or displaced, and WHAT this narrative reveals about YHWH, covenant life, and faithful discernment today.',
+      completed:'Completed responses', total:'Total fields', saved:'Autosaved', exportDone:'Your notes have been downloaded.',
+      resetConfirm:'Reset all saved notes for this app?'
+    }
+  },
+  ko: {
+    brandTitle: '성서해석학 — 6주차 수업용 앱',
+    brandSub: 'GEK20070-01 · 구약 내러티브 · 학생용 수업 중 학습',
+    heroEyebrow: '5장 액티브 러닝',
+    heroTitle: '구약 내러티브: 수업 중 상호작용 학습 앱',
+    heroText: '이 학생용 수업 앱은 6주차의 사전 이론 학습을 협력적 해석 활동으로 전환합니다. 학생들은 여섯 개의 핵심 구약 내러티브 본문을 역사적·문학적·문화적 맥락 안에서 읽으면서, 각 본문마다 두 개의 주해 질문과 두 개의 해석학 질문을 다루고, 동시에 자기 읽기와 사고와 최종 산출 문장이 어떻게 형성되는지도 추적합니다.',
+    tabs: { overview:'개요', tuesday:'화요일', friday:'금요일', workspace:'공동 작업' },
+    overview: {
+      flowTitle: '수업에서 이 앱을 사용하는 방법',
+      flowSub: '주해와 해석이 어떻게 형성되는지 보게 하는 학생용 화/금 학습 흐름',
+      flowItems: [
+        ['1단계', '그룹 안에서 본문을 소리 내어 읽고, 적용으로 바로 가지 말고 먼저 역사적·문학적·문화적 단서를 확인합니다.'],
+        ['2단계', '먼저 두 개의 주해 질문을 다룹니다. 본문 세계 안에 머물며 내러티브가 어떻게 작동하는지 관찰합니다.'],
+        ['3단계', '그다음 두 개의 해석학 질문으로 이동합니다. 내러티브의 주장을 오늘의 형성, 공동체, 실천으로 연결합니다.'],
+        ['4단계', '각 본문 카드 맨 아래의 통합 박스를 사용하여, 이야기가 어디서 전개되는지, 누가 형성되는지, 공동체가 무엇을 분별하고 구현하도록 부름받는지를 종합합니다.']
+      ],
+      rightTitle: '수업 구성',
+      rightSub: '화요일 3본문, 금요일 3본문',
+      day1: '화요일 본문: 창세기 22장; 사사기 4장; 룻기 1장',
+      day2: '금요일 본문: 사무엘하 11장; 열왕기상 18장; 창세기 50장',
+      note: '학생 입력 내용은 브라우저에 자동 저장됩니다. 수업이 끝날 때 백업이 필요하면 “노트 내보내기”를 누르세요.',
+      toolsTitle: '각 본문 카드에 들어 있는 요소',
+      tools: [
+        ['역사적 맥락', '이야기를 형성하는 시대, 언약 상황, 정치적 긴장, 사회적 현실을 정리합니다.'],
+        ['문학적 맥락', '장면 흐름, 인물 이동, 반복, 아이러니, 플롯 긴장, 내러티브 강조점을 살핍니다.'],
+        ['문화적 맥락', '명예/수치, 친족 구조, 왕권, 제사, 후원, 생명/번성, 예언자 권위 등을 본문에 맞게 고려합니다.'],
+        ['주해 질문 2개', '오늘의 가정을 넣기 전에 먼저 원래의 내러티브 세계 안에 머물게 하는 질문입니다.'],
+        ['해석학 질문 2개', '본문의 의미를 오늘의 공동체 형성과 분별로 연결하도록 돕는 질문입니다.']
+      ],
+      progressTitle: '수업 진행도',
+      progressSub: '학생이 입력하면 자동으로 갱신됩니다.',
+      buttons: { export:'노트 내보내기', reset:'전체 노트 초기화' }
+    },
+    workspace: {
+      title:'공동 작업 공간',
+      sub:'최종 종합, 전체 발표, 혹은 교수 마무리 정리에 사용하세요.',
+      prompt1:'여섯 본문 전체를 가로질러 볼 때, 하나님의 행동, 인간의 실패, 반전, 언약 목적의 반복 패턴은 무엇입니까?',
+      prompt2:'어느 내러티브가 여러분 그룹의 기존 가정을 가장 강하게 흔들었습니까? 왜 그렇습니까?',
+      prompt3:'도덕화하거나 본문을 평면화하지 않으면서, 주해에서 해석학으로 옮겨 가야 할 핵심은 무엇입니까?'
+    },
+    footer: '수업 중 액티브 러닝을 위해 제작되었습니다. 초기화하거나 저장소를 지우지 않는 한 노트는 이 브라우저에 남아 있습니다.',
+    labels: {
+      workflowExe:'주해', workflowHer:'해석학', workflowInt:'통합',
+      historical:'역사적 맥락', literary:'문학적 맥락', cultural:'문화적 맥락',
+      exe:'주해 질문', her:'해석학 질문', answer:'학생 노트', guide:'토의 단서',
+      integration:'통합 / 그룹 종합', integrationPrompt:'행동이 어디서 전개되는지, 누가 중심에 놓이거나 밀려나는지, 그리고 이 내러티브가 YHWH와 언약 삶과 오늘의 신실한 분별에 대해 무엇을 드러내는지를 요약하세요.',
+      completed:'작성 완료 항목', total:'전체 입력 칸', saved:'자동 저장', exportDone:'노트 파일이 다운로드되었습니다.',
+      resetConfirm:'이 앱의 저장된 노트를 모두 초기화할까요?'
+    }
+  }
+};
+
+const texts = {
+  tuesday: [
+    {
+      id:'gen22',
+      ref:{en:'Genesis 22:1–19',ko:'창세기 22:1–19'},
+      title:{en:'Abraham, Isaac, and the Testing of Covenant Trust',ko:'아브라함, 이삭, 그리고 언약 신뢰의 시험'},
+      desc:{en:'A narrative of testing, obedience, divine provision, and covenant promise under extreme tension.',ko:'극도의 긴장 속에서 시험, 순종, 하나님의 준비하심, 언약 약속이 만나는 내러티브입니다.'},
+      historical:{en:'Patriarchal setting; covenant promise focused on Abraham’s seed; sacrifice imagery in the wider ancient Near East raises the shock of the command.',ko:'족장 시대 배경이며, 언약 약속은 아브라함의 씨에 집중됩니다. 고대 근동의 제사 문화는 이 명령의 충격을 더욱 크게 드러냅니다.'},
+      literary:{en:'Begins with divine testing, moves through slow narrative pacing, repeated father-son dialogue, and resolves at the mountain with substitution and renewed promise.',ko:'하나님의 시험으로 시작하여 느린 서사 진행, 반복되는 부자 대화, 그리고 산 위에서의 대속과 약속 갱신으로 마무리됩니다.'},
+      cultural:{en:'Firstborn inheritance, covenant lineage, and sacrifice make Isaac more than a son—he embodies the future of the promise.',ko:'장자 상속, 언약 계보, 제사라는 문화적 요소 때문에 이삭은 단지 아들이 아니라 약속의 미래를 몸으로 지닌 존재입니다.'},
+      questions:[
+        {type:'exe',focus:{en:'Historical + Plot',ko:'역사 + 플롯'},q:{en:'How does the command to offer Isaac intensify the covenant tension established in Genesis 12–21?',ko:'이삭을 바치라는 명령은 창세기 12–21장에서 형성된 언약의 긴장을 어떻게 극대화합니까?'},guide:{en:'Trace the relation between promise, seed, land, and the future of Abraham’s household.',ko:'약속, 씨, 땅, 그리고 아브라함 집안의 미래가 어떻게 연결되는지 추적하세요.'}},
+        {type:'exe',focus:{en:'Literary',ko:'문학'},q:{en:'What is the effect of the sparse narration and repeated dialogue (“my father,” “here I am,” “God will provide”) on the reader’s experience of the test?',ko:'절제된 서술과 반복되는 대화(“내 아버지여,” “내가 여기 있나이다,” “하나님이 준비하실 것이다”)는 독자가 이 시험을 경험하는 방식에 어떤 효과를 줍니까?'},guide:{en:'Observe pacing, silence, repetition, and where the emotional intensity is concentrated.',ko:'서사 속도, 침묵, 반복, 그리고 정서적 긴장이 어디에 집중되는지 관찰하세요.'}},
+        {type:'her',focus:{en:'Formation',ko:'형성'},q:{en:'How should this narrative shape communal trust in God without turning Abraham into a simplistic model of blind imitation?',ko:'이 내러티브는 아브라함을 단순한 맹목적 모방의 모델로 만들지 않으면서도, 공동체의 하나님 신뢰를 어떻게 형성해야 합니까?'},guide:{en:'Move from the narrative’s claim about God toward present discernment, not from Abraham’s behavior straight to moralism.',ko:'아브라함의 행동에서 바로 도덕주의로 가지 말고, 하나님에 대한 본문의 주장으로부터 오늘의 분별로 이동하세요.'}},
+        {type:'her',focus:{en:'Contextual bridge',ko:'맥락적 다리 놓기'},q:{en:'Where do communities today confuse “costly faithfulness” with harmful religious performance, and how does Genesis 22 challenge that confusion?',ko:'오늘의 공동체는 어디에서 “값비싼 신실함”을 해로운 종교적 수행과 혼동합니까? 창세기 22장은 그 혼동에 어떻게 도전합니까?'},guide:{en:'Consider sacrifice, leadership pressure, family obligation, and the difference between divine testing and human abuse.',ko:'제사, 지도력의 압박, 가족 의무, 그리고 하나님의 시험과 인간적 학대의 차이를 함께 생각해 보세요.'}}
+      ]
+    },
+    {
+      id:'judg4',
+      ref:{en:'Judges 4:1–24',ko:'사사기 4:1–24'},
+      title:{en:'Deborah, Barak, Jael, and the Reversal of Power',ko:'드보라, 바락, 야엘, 그리고 권력의 반전'},
+      desc:{en:'A story of oppression, prophetic leadership, hesitant military response, and surprising deliverance through unexpected agents.',ko:'압제, 예언자적 리더십, 주저하는 군사적 응답, 그리고 예상 밖의 인물을 통한 구원이 전개되는 이야기입니다.'},
+      historical:{en:'Period of the judges marked by recurring cycles of apostasy, oppression, crying out, and deliverance; Canaanite military technology dominates Israel.',ko:'사사 시대는 배교, 압제, 부르짖음, 구원의 반복 순환이 특징이며, 가나안의 군사 기술은 이스라엘을 압도합니다.'},
+      literary:{en:'Narrative tension develops through Deborah’s command, Barak’s hesitation, Sisera’s flight, and the unexpected climax in Jael’s tent.',ko:'드보라의 명령, 바락의 주저함, 시스라의 도주, 그리고 야엘의 장막에서 일어나는 예상 밖의 절정이 서사 긴장을 형성합니다.'},
+      cultural:{en:'Honor/shame, warfare, gender expectations, and household space are central; the tent, domestic tools, and hospitality imagery are narratively decisive.',ko:'명예/수치, 전쟁, 성별 기대, 가정 공간이 핵심이며, 장막과 가정 도구와 환대의 이미지는 서사적으로 결정적입니다.'},
+      questions:[
+        {type:'exe',focus:{en:'Historical + Character',ko:'역사 + 인물'},q:{en:'How does the broader cycle of Judges help us interpret Deborah, Barak, and Sisera in this chapter?',ko:'사사기의 더 큰 순환 구조는 이 장의 드보라, 바락, 시스라를 어떻게 해석하도록 돕습니까?'},guide:{en:'Place the chapter within Israel’s repeated instability rather than treating it as an isolated heroic tale.',ko:'이 장을 고립된 영웅담이 아니라, 이스라엘의 반복되는 불안정성 속에 놓고 보세요.'}},
+        {type:'exe',focus:{en:'Literary + Cultural',ko:'문학 + 문화'},q:{en:'Why does the narrative move the decisive victory from the battlefield to Jael’s tent, and what does that relocation communicate?',ko:'왜 이 내러티브는 결정적 승리를 전장에서 야엘의 장막으로 옮기며, 그 공간 이동은 무엇을 전달합니까?'},guide:{en:'Think about expected centers of power versus where deliverance actually happens.',ko:'힘의 예상 중심과 실제 구원이 일어나는 장소를 비교해 보세요.'}},
+        {type:'her',focus:{en:'Leadership',ko:'리더십'},q:{en:'What kind of leadership vision emerges from Deborah’s role, and how might it challenge communities that equate authority only with formal power?',ko:'드보라의 역할에서 어떤 리더십 비전이 드러나며, 그것은 권위를 오직 공식적 권력과만 연결하는 공동체에 어떻게 도전합니까?'},guide:{en:'Attend to prophetic speech, discernment, courage, and communal mobilization.',ko:'예언자적 말, 분별, 용기, 공동체 동원을 함께 보세요.'}},
+        {type:'her',focus:{en:'Justice and reversal',ko:'정의와 반전'},q:{en:'How does this narrative reshape our imagination of where God’s justice may emerge when dominant systems appear militarily secure?',ko:'지배 체제가 군사적으로 견고해 보일 때, 하나님의 정의가 어디에서 솟아날 수 있는지에 대한 우리의 상상력을 이 내러티브는 어떻게 재구성합니까?'},guide:{en:'Bridge from Canaanite military dominance to present systems of intimidation, violence, or exclusion.',ko:'가나안의 군사적 우위에서 오늘의 위협, 폭력, 배제 체제로 연결해 보세요.'}}
+      ]
+    },
+    {
+      id:'ruth1',
+      ref:{en:'Ruth 1:1–22',ko:'룻기 1:1–22'},
+      title:{en:'Naomi, Ruth, and the Journey from Emptiness to Uncertain Hope',ko:'나오미와 룻: 비어 있음에서 불확실한 희망으로의 여정'},
+      desc:{en:'An exile-and-return narrative shaped by famine, loss, loyal speech, and a movement back toward Bethlehem.',ko:'기근, 상실, 충성의 말, 그리고 베들레헴으로의 귀환 운동으로 짜인 유리와 귀환의 내러티브입니다.'},
+      historical:{en:'Set in the days of the judges, when instability frames household survival and kinship vulnerability.',ko:'사사 시대를 배경으로 하며, 불안정한 현실이 가정의 생존과 친족의 취약성을 둘러쌉니다.'},
+      literary:{en:'The chapter is structured by departures and returns, lament speech, and repeated uses of שׁוּב (return/go back).',ko:'이 장은 떠남과 돌아옴, 애가의 말, 그리고 שׁוּב(돌아가다)의 반복으로 구조화됩니다.'},
+      cultural:{en:'Widowhood, kinship loyalty, migration, and foreignness define the social field; Ruth’s identity as a Moabite is narratively important.',ko:'과부 됨, 친족 충성, 이주, 이방성은 이 이야기의 사회적 장을 형성하며, 룻의 모압 여인 정체성은 서사적으로 중요합니다.'},
+      questions:[
+        {type:'exe',focus:{en:'Literary + Word study',ko:'문학 + 단어'},q:{en:'How does the repeated language of “return” shape the chapter’s meaning beyond mere travel?',ko:'“돌아감”의 반복 언어는 단순한 이동을 넘어서서 이 장의 의미를 어떻게 형성합니까?'},guide:{en:'Track physical movement, relational loyalty, covenant direction, and future possibility.',ko:'물리적 이동, 관계적 충성, 언약적 방향, 미래 가능성을 함께 추적하세요.'}},
+        {type:'exe',focus:{en:'Historical + Cultural',ko:'역사 + 문화'},q:{en:'How do famine, widowhood, and Moabite identity intensify the vulnerability of Naomi and Ruth at the end of the chapter?',ko:'기근, 과부 됨, 그리고 모압 정체성은 이 장 끝에서 나오미와 룻의 취약성을 어떻게 심화시킵니까?'},guide:{en:'Stay with the social world of household security, land, and belonging.',ko:'가정의 안전, 땅, 소속이라는 사회적 세계 안에 머무르세요.'}},
+        {type:'her',focus:{en:'Embodied faithfulness',ko:'몸으로 드러나는 신실함'},q:{en:'What does Ruth 1 teach communities about covenantal loyalty in times of displacement and grief?',ko:'룻기 1장은 이주와 슬픔의 때에 공동체에게 언약적 충성에 대해 무엇을 가르칩니까?'},guide:{en:'Think beyond sentiment. Ask how loyalty is embodied in presence, speech, and shared risk.',ko:'감상적 차원에 머물지 말고, 충성이 함께함, 말, 공동의 위험 감수 속에서 어떻게 몸으로 드러나는지 보세요.'}},
+        {type:'her',focus:{en:'Community discernment',ko:'공동체 분별'},q:{en:'How might this narrative re-form a church or classroom responding to migrants, widows, or people marked as outsiders?',ko:'이 내러티브는 이주민, 과부, 혹은 바깥사람으로 표시된 이들을 대하는 교회나 교실을 어떻게 다시 형성할 수 있습니까?'},guide:{en:'Move from Naomi and Ruth’s vulnerability toward present practices of welcome, solidarity, and belonging.',ko:'나오미와 룻의 취약성으로부터 오늘의 환대, 연대, 소속의 실천으로 이동해 보세요.'}}
+      ]
+    }
+  ],
+  friday: [
+    {
+      id:'sam11',
+      ref:{en:'2 Samuel 11:1–27',ko:'사무엘하 11:1–27'},
+      title:{en:'David, Bathsheba, and the Abuse of Royal Power',ko:'다윗, 밧세바, 그리고 왕권의 남용'},
+      desc:{en:'A royal narrative of desire, concealment, manipulation, and moral collapse under the appearance of political control.',ko:'욕망, 은폐, 조작, 그리고 정치적 통제의 외양 아래 드러나는 도덕적 붕괴를 그리는 왕실 내러티브입니다.'},
+      historical:{en:'Monarchical period; David stands at the height of kingship, making the misuse of power especially severe in covenant terms.',ko:'왕정 시대이며, 다윗은 왕권의 정점에 서 있습니다. 그래서 권력 남용은 언약의 관점에서 더욱 심각하게 드러납니다.'},
+      literary:{en:'The narrative is terse and strategically silent; plot tension rises through David’s commands, Uriah’s integrity, and the narrator’s minimal moral commentary until the end.',ko:'이 내러티브는 절제되고 전략적으로 침묵합니다. 다윗의 명령, 우리아의 신실함, 그리고 마지막까지 최소화된 도덕적 논평을 통해 긴장이 상승합니다.'},
+      cultural:{en:'Kingship, military honor, household vulnerability, and the asymmetry between ruler and subject define the cultural field.',ko:'왕권, 군사적 명예, 가정의 취약성, 그리고 통치자와 백성 사이의 비대칭성이 이 이야기의 문화적 장을 규정합니다.'},
+      questions:[
+        {type:'exe',focus:{en:'Literary',ko:'문학'},q:{en:'How does the narrator’s restraint—especially the lack of explicit moral labeling until the close—shape our reading of David’s actions?',ko:'특히 끝부분 전까지 명시적 도덕 판단을 절제하는 화자의 방식은 다윗의 행동을 읽는 데 어떤 효과를 줍니까?'},guide:{en:'Attend to commands, silences, sequence, and how the reader is forced to judge from the story itself.',ko:'명령, 침묵, 사건의 순서, 그리고 독자가 이야기 자체로부터 판단하도록 어떻게 이끌리는지 보세요.'}},
+        {type:'exe',focus:{en:'Historical + Cultural',ko:'역사 + 문화'},q:{en:'Why is the contrast between David in Jerusalem and Uriah in solidarity with the army so significant?',ko:'예루살렘의 다윗과 군대와 연대하는 우리아의 대조는 왜 그렇게 중요합니까?'},guide:{en:'Contrast royal leisure with covenant responsibility and wartime loyalty.',ko:'왕의 안일함과 언약적 책임, 전시 충성을 대조해 보세요.'}},
+        {type:'her',focus:{en:'Power and accountability',ko:'권력과 책임'},q:{en:'How should this narrative shape a community’s discernment when leaders use position, charisma, or institutional cover to exploit others?',ko:'지도자가 지위, 카리스마, 제도적 보호막을 이용해 타인을 착취할 때, 이 내러티브는 공동체의 분별을 어떻게 형성해야 합니까?'},guide:{en:'Let the text inform patterns of accountability rather than reducing the story to private morality.',ko:'이 이야기를 개인 윤리로 축소하지 말고, 본문이 공동체의 책임 구조를 어떻게 비추는지 보세요.'}},
+        {type:'her',focus:{en:'Truth-telling',ko:'진실 말하기'},q:{en:'What kind of truth-telling culture does this passage require from communities tempted to protect powerful figures?',ko:'강한 권력을 가진 인물을 보호하고 싶어하는 공동체 안에서, 이 본문은 어떤 진실 말하기 문화를 요구합니까?'},guide:{en:'Bridge from the narrative’s exposure of abuse to present practices of testimony, lament, and justice.',ko:'학대의 폭로라는 서사에서 오늘의 증언, 애가, 정의의 실천으로 연결해 보세요.'}}
+      ]
+    },
+    {
+      id:'kings18',
+      ref:{en:'1 Kings 18:20–40',ko:'열왕기상 18:20–40'},
+      title:{en:'Elijah on Carmel: Contest, Fire, and the Question of True Allegiance',ko:'갈멜산의 엘리야: 대결, 불, 그리고 참된 충성의 문제'},
+      desc:{en:'A public confrontation between prophetic witness and Baal devotion, staged before Israel as a crisis of divided loyalty.',ko:'예언자적 증언과 바알 숭배가 이스라엘 앞에서 충성의 분열이라는 위기 속에 공개적으로 대결하는 장면입니다.'},
+      historical:{en:'Northern kingdom under Ahab and Jezebel; Baal worship has become politically embedded and religiously normalized.',ko:'아합과 이세벨 시대의 북왕국 배경이며, 바알 숭배는 정치적으로 깊이 스며들고 종교적으로 일상화되어 있습니다.'},
+      literary:{en:'The narrative contrasts two preparations, two invocations, and two outcomes; the taunts, delays, and sudden fire build dramatic force.',ko:'이 내러티브는 두 준비, 두 부름, 두 결과를 대조합니다. 조롱, 지연, 그리고 갑작스러운 불은 극적 힘을 형성합니다.'},
+      cultural:{en:'Public sacrifice, rain/fertility religion, royal patronage, and prophetic legitimacy all shape the scene.',ko:'공적 제사, 비와 풍요의 종교, 왕실 후원, 예언자 정당성이 이 장면을 형성합니다.'},
+      questions:[
+        {type:'exe',focus:{en:'Historical + Religious culture',ko:'역사 + 종교 문화'},q:{en:'How does the political and religious setting under Ahab intensify the force of Elijah’s question, “How long will you go limping with two different opinions?”',ko:'아합 시대의 정치·종교적 배경은 “너희가 어느 때까지 두 사이에서 머뭇머뭇하려느냐”는 엘리야의 질문을 어떻게 강화합니까?'},guide:{en:'Read the contest as more than spectacle; it addresses covenant identity under compromised rule.',ko:'이 대결을 단순한 볼거리로 읽지 말고, 타협된 통치 아래 놓인 언약 정체성의 문제로 보세요.'}},
+        {type:'exe',focus:{en:'Literary',ko:'문학'},q:{en:'What does the careful narrative contrast between Baal’s prophets and Elijah reveal about the story’s central claim?',ko:'바알 선지자들과 엘리야 사이의 세심한 서사적 대조는 이 이야기의 중심 주장을 어떻게 드러냅니까?'},guide:{en:'Track noise versus silence, frenzy versus prayer, quantity versus divine response.',ko:'소음과 침묵, 광란과 기도, 수적 다수와 하나님의 응답을 따라가 보세요.'}},
+        {type:'her',focus:{en:'Discernment',ko:'분별'},q:{en:'Where do communities today “limp between two opinions,” and how can this narrative sharpen discernment without collapsing into triumphalism?',ko:'오늘의 공동체는 어디에서 “두 사이에서 머뭇거리며” 살고 있으며, 이 내러티브는 어떻게 승리주의에 빠지지 않으면서 분별을 날카롭게 합니까?'},guide:{en:'Consider allegiance, public witness, mixed loyalties, and the temptation to use spectacle as proof of truth.',ko:'충성, 공적 증언, 뒤섞인 충성, 그리고 진리의 증거로 볼거리를 사용하려는 유혹을 함께 생각해 보세요.'}},
+        {type:'her',focus:{en:'Public faithfulness',ko:'공적 신실함'},q:{en:'How should this passage form a community’s public faithfulness when dominant culture rewards compromise?',ko:'지배 문화가 타협을 보상할 때, 이 본문은 공동체의 공적 신실함을 어떻게 형성해야 합니까?'},guide:{en:'Bridge from Carmel to modern public life, but keep the narrative’s covenant framework central.',ko:'갈멜산에서 오늘의 공적 삶으로 연결하되, 본문의 언약 틀을 중심에 두세요.'}}
+      ]
+    },
+    {
+      id:'gen50',
+      ref:{en:'Genesis 50:15–21',ko:'창세기 50:15–21'},
+      title:{en:'Joseph and His Brothers: Evil, Fear, and God’s Good Purpose',ko:'요셉과 형제들: 악, 두려움, 그리고 하나님의 선한 뜻'},
+      desc:{en:'A closing reconciliation scene where fear of revenge meets Joseph’s theological interpretation of the family’s past.',ko:'복수에 대한 두려움이 가족의 과거를 해석하는 요셉의 신학적 고백과 만나는 화해의 마지막 장면입니다.'},
+      historical:{en:'The Joseph story sits within the patriarchal cycle and anticipates Israel’s future in Egypt; family survival is tied to divine providence.',ko:'요셉 이야기는 족장 서사 안에 놓이며, 이집트에서의 이스라엘 미래를 예고합니다. 가족의 생존은 하나님의 섭리와 연결됩니다.'},
+      literary:{en:'This scene resolves long narrative tension from Genesis 37 onward; fear, speech, weeping, and reinterpretation drive the closing movement.',ko:'이 장면은 창세기 37장부터 이어진 긴 서사 긴장을 해소합니다. 두려움, 말, 울음, 그리고 재해석이 마지막 움직임을 이끕니다.'},
+      cultural:{en:'Honor, family hierarchy, slavery, and household preservation are central; the brothers still fear the logic of retaliation.',ko:'명예, 가족 위계, 종살이, 가정 보존이 중심이며, 형제들은 여전히 보복의 논리에 사로잡혀 있습니다.'},
+      questions:[
+        {type:'exe',focus:{en:'Literary + Canonical movement',ko:'문학 + 정경적 흐름'},q:{en:'How does Genesis 50:20 function as a retrospective interpretation of the whole Joseph narrative?',ko:'창세기 50:20은 요셉 전체 내러티브를 되돌아보며 해석하는 핵심 진술로서 어떤 기능을 합니까?'},guide:{en:'Look back to betrayal, slavery, prison, elevation, famine, and family preservation.',ko:'배신, 종살이, 감옥, 높여짐, 기근, 가족 보존의 흐름을 다시 연결해 보세요.'}},
+        {type:'exe',focus:{en:'Cultural + Character',ko:'문화 + 인물'},q:{en:'Why do the brothers still fear revenge after earlier reconciliation scenes, and what does that reveal about their moral world?',ko:'이미 화해 장면들이 있었는데도 형제들이 여전히 보복을 두려워하는 이유는 무엇이며, 그것은 그들의 도덕적 세계를 어떻게 드러냅니까?'},guide:{en:'Attend to guilt, family memory, and how people imagine power once it is in another’s hands.',ko:'죄책감, 가족 기억, 그리고 권력이 타인의 손에 있을 때 사람들의 상상력이 어떻게 작동하는지 보세요.'}},
+        {type:'her',focus:{en:'Reconciliation',ko:'화해'},q:{en:'How can this narrative guide communities toward truthful reconciliation that neither denies evil nor absolutizes it?',ko:'이 내러티브는 악을 부정하지도, 악을 절대화하지도 않는 진실한 화해로 공동체를 어떻게 이끌 수 있습니까?'},guide:{en:'Hold together naming of harm, God’s providence, and the refusal of revenge.',ko:'해악의 명명, 하나님의 섭리, 보복 거부를 함께 붙드세요.'}},
+        {type:'her',focus:{en:'Formation in conflict',ko:'갈등 속 형성'},q:{en:'What practices of speech, memory, and mercy does Genesis 50 invite in settings where long histories of injury remain unresolved?',ko:'오랜 상처의 역사가 아직 해결되지 않은 자리에서, 창세기 50장은 어떤 말하기, 기억, 자비의 실천을 초대합니까?'},guide:{en:'Bridge carefully from family conflict to churches, classrooms, and institutions carrying unresolved harm.',ko:'가족 갈등에서 교회, 교실, 제도 안의 미해결 상처로 조심스럽게 연결해 보세요.'}}
+      ]
+    }
+  ]
+
+};
+
+const guideData = {
+  gen22:{
+    tension:{en:'promise versus sacrifice',ko:'약속과 제사의 긴장'},
+    shortcut:{en:'turning Abraham into a hero to imitate before asking what the story reveals about God and covenant promise',ko:'이 이야기가 하나님과 언약 약속에 대해 무엇을 드러내는지 묻기 전에 아브라함을 곧바로 모방할 영웅으로 만드는 것'},
+    strange:{en:'What first unsettles you in this text before you explain it—God’s command, Abraham’s silence, Isaac’s question, or the ram?',ko:'이 본문을 설명하기 전에 가장 먼저 당신을 불편하게 하는 것은 무엇입니까—하나님의 명령, 아브라함의 침묵, 이삭의 질문, 아니면 숫양입니까?'},
+    source:{en:'When you describe this story with words like “obedience,” “faith,” or “sacrifice,” which word came from the text itself and which came from church language, AI summary, or prior belief?',ko:'이 이야기를 “순종,” “믿음,” “희생” 같은 말로 설명할 때, 어떤 단어는 본문에서 왔고 어떤 단어는 교회 언어, AI 요약, 선이해에서 왔습니까?'},
+    output:{en:'In one sentence, state what Genesis 22 says about covenant trust without collapsing it into blind imitation.',ko:'창세기 22장이 언약적 신뢰에 대해 말하는 것을 맹목적 모방으로 축소하지 않고 한 문장으로 말해 보세요.'}
+  },
+  judg4:{
+    tension:{en:'public battle versus hidden deliverance',ko:'공적 전투와 숨은 구원의 긴장'},
+    shortcut:{en:'assuming power only moves through formal leadership and public warfare',ko:'권력이 오직 공식적 리더십과 공개 전쟁을 통해서만 움직인다고 가정하는 것'},
+    strange:{en:'What feels most unexpected here—the prominence of Deborah, Barak’s hesitation, or the decisive turn into Jael’s tent?',ko:'이 본문에서 가장 예상 밖인 것은 무엇입니까—드보라의 중심성, 바락의 주저함, 아니면 야엘의 장막으로 옮겨가는 결정적 전환입니까?'},
+    source:{en:'When you talk about leadership, victory, or courage, which of your words comes from the narrative and which comes from modern assumptions about authority or gender?',ko:'리더십, 승리, 용기를 말할 때, 어떤 단어는 내러티브에서 왔고 어떤 단어는 권위나 젠더에 대한 현대적 가정에서 왔습니까?'},
+    output:{en:'In one sentence, state how Judges 4 relocates power and deliverance.',ko:'사사기 4장이 권력과 구원의 자리를 어떻게 재배치하는지 한 문장으로 말해 보세요.'}
+  },
+  ruth1:{
+    tension:{en:'emptiness, return, and outsider loyalty',ko:'비어 있음, 돌아감, 그리고 이방인의 충성'},
+    shortcut:{en:'reducing Ruth 1 to sentimental friendship instead of covenantal loyalty under vulnerability',ko:'룻기 1장을 취약성 속의 언약적 충성이 아니라 감상적 우정 이야기로 축소하는 것'},
+    strange:{en:'What catches you first—the repeated language of return, Naomi’s bitterness, or Ruth’s stubborn attachment?',ko:'무엇이 가장 먼저 당신을 붙잡습니까—되돌아감의 반복, 나오미의 bitter한 말, 아니면 룻의 완강한 결속입니까?'},
+    source:{en:'When you call Ruth “faithful” or Naomi “empty,” are you repeating the text’s language or importing a devotional summary?',ko:'룻을 “신실하다”, 나오미를 “비어 있다”라고 부를 때, 그것은 본문의 언어입니까, 아니면 경건 요약을 가져온 것입니까?'},
+    output:{en:'In one sentence, state what Ruth 1 reveals about covenant loyalty in a world of displacement and loss.',ko:'룻기 1장이 이주와 상실의 세계 속 언약적 충성에 대해 무엇을 드러내는지 한 문장으로 말해 보세요.'}
+  },
+  sam11:{
+    tension:{en:'royal control versus moral collapse',ko:'왕권의 통제와 도덕적 붕괴'},
+    shortcut:{en:'treating the story as only private sexual sin instead of abuse of power and structural concealment',ko:'이 이야기를 권력 남용과 구조적 은폐가 아니라 개인적 성적 죄로만 다루는 것'},
+    strange:{en:'What troubles you first—the quiet narrator, David’s chain of commands, or the contrast with Uriah?',ko:'무엇이 가장 먼저 당신을 불편하게 합니까—조용한 화자, 다윗의 명령 연쇄, 아니면 우리아와의 대조입니까?'},
+    source:{en:'When you describe David’s sin, which part comes from the narrative itself and which part comes from familiar church morality language?',ko:'다윗의 죄를 설명할 때, 어떤 부분은 내러티브 자체에서 왔고 어떤 부분은 익숙한 교회 도덕 언어에서 왔습니까?'},
+    output:{en:'In one sentence, state what 2 Samuel 11 exposes about power, desire, and concealment.',ko:'사무엘하 11장이 권력, 욕망, 은폐에 대해 무엇을 폭로하는지 한 문장으로 말해 보세요.'}
+  },
+  kings18:{
+    tension:{en:'spectacle versus covenant allegiance',ko:'볼거리와 언약적 충성의 긴장'},
+    shortcut:{en:'reading Carmel only as miracle spectacle instead of a crisis of divided loyalty',ko:'갈멜산을 분열된 충성의 위기가 아니라 기적의 볼거리로만 읽는 것'},
+    strange:{en:'What hits you first—Elijah’s question, the prophets of Baal’s frenzy, or the contrast between noise and divine response?',ko:'무엇이 가장 먼저 다가옵니까—엘리야의 질문, 바알 선지자들의 광란, 아니면 소음과 하나님의 응답의 대조입니까?'},
+    source:{en:'When you name this story as “victory,” “power,” or “revival,” which terms come from the text and which come from later religious expectations?',ko:'이 이야기를 “승리,” “능력,” “부흥”으로 부를 때, 어떤 표현은 본문에서 왔고 어떤 표현은 나중의 종교적 기대에서 왔습니까?'},
+    output:{en:'In one sentence, state what 1 Kings 18 asks of a community limping between two allegiances.',ko:'열왕기상 18장이 두 충성 사이에서 머뭇거리는 공동체에게 무엇을 요구하는지 한 문장으로 말해 보세요.'}
+  },
+  gen50:{
+    tension:{en:'evil remembered, fear carried, good intended',ko:'기억된 악, 지속되는 두려움, 의도된 선'},
+    shortcut:{en:'using providence language to skip over harm, fear, and the work of truthful reconciliation',ko:'섭리 언어를 사용해 해악, 두려움, 진실한 화해의 과정을 건너뛰는 것'},
+    strange:{en:'What stays with you first—Joseph’s words about evil and good, the brothers’ fear, or the tears in the scene?',ko:'무엇이 가장 오래 남습니까—악과 선에 대한 요셉의 말, 형제들의 두려움, 아니면 장면 속 눈물입니까?'},
+    source:{en:'When you describe Genesis 50 with words like “forgiveness,” “providence,” or “reconciliation,” which words are grounded in the scene and which are imported summaries?',ko:'창세기 50장을 “용서,” “섭리,” “화해”로 설명할 때, 어떤 단어는 장면에 근거하고 어떤 단어는 가져온 요약입니까?'},
+    output:{en:'In one sentence, state how Genesis 50 holds together evil, God’s purpose, and the refusal of revenge.',ko:'창세기 50장이 악, 하나님의 뜻, 보복 거부를 어떻게 함께 붙드는지 한 문장으로 말해 보세요.'}
+  }
+};
+
+let lang = 'en';
+const storePrefix = 'bh_w6_inclass_';
+const tabOrder = ['overview','tuesday','friday','workspace'];
+
+function t(path){
+  const parts = path.split('.');
+  let cur = ui[lang];
+  for (const p of parts) cur = cur[p];
+  return cur;
+}
+
+function buildTabs(){
+  const holder = document.getElementById('tabs');
+  holder.innerHTML = tabOrder.map(key => `<button class="tab-btn ${key==='overview'?'active':''}" data-tab="${key}">${ui[lang].tabs[key]}</button>`).join('');
+  holder.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click',()=>showTab(btn.dataset.tab)));
+}
+
+function showTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id===`panel-${tab}`));
+}
+
+function buildOverview(){
+  const root = document.getElementById('panel-overview');
+  const o = ui[lang].overview;
+  root.innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div class="kicker">${lang==='en'?'Class workflow':'수업 흐름'}</div>
+          <h2 class="card-title">${o.flowTitle}</h2>
+        </div>
+        <div class="card-body mini-list">
+          ${o.flowItems.map(item=>`<div class="mini"><div class="mini-title">${item[0]}</div><div class="mini-desc">${item[1]}</div></div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div class="kicker">${lang==='en'?'Session map':'세션 지도'}</div>
+            <h2 class="card-title">${o.rightTitle}</h2>
+          </div>
+          <div class="card-body">
+            <p>${o.day1}</p>
+            <p>${o.day2}</p>
+            <div class="note">${o.note}</div>
+            <div class="controls">
+              <button class="ctrl primary" id="exportBtn">${o.buttons.export}</button>
+              <button class="ctrl warn" id="resetBtn">${o.buttons.reset}</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="kicker">${lang==='en'?'Contents':'구성 요소'}</div>
+            <h2 class="card-title">${o.toolsTitle}</h2>
+          </div>
+          <div class="card-body mini-list">
+            ${o.tools.map(item=>`<div class="mini"><div class="mini-title">${item[0]}</div><div class="mini-desc">${item[1]}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <div class="kicker">${lang==='en'?'Live progress':'실시간 진행도'}</div>
+        <h2 class="card-title">${o.progressTitle}</h2>
+      </div>
+      <div class="card-body">
+        <p>${o.progressSub}</p>
+        <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-num" id="statCompleted">0</div><div class="stat-label">${t('labels.completed')}</div></div>
+          <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">${t('labels.total')}</div></div>
+          <div class="stat"><div class="stat-num" id="statSaved">${lang==='en'?'Yes':'예'}</div><div class="stat-label">${t('labels.saved')}</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('exportBtn').addEventListener('click', exportNotes);
+  document.getElementById('resetBtn').addEventListener('click', resetNotes);
+}
+
+function buildSession(panelId, arr, dayLabel){
+  const root = document.getElementById(`panel-${panelId}`);
+  const sessionTitle = lang==='en'
+    ? (panelId==='tuesday' ? 'Tuesday Core Texts' : 'Friday Core Texts')
+    : (panelId==='tuesday' ? '화요일 핵심 본문' : '금요일 핵심 본문');
+  const sessionDesc = lang==='en'
+    ? 'Choose one text below. Inside each text, open only the section your group is actively working on.'
+    : '아래에서 본문 하나를 선택하세요. 각 본문 안에서는 지금 그룹이 작업 중인 섹션만 열어 사용하세요.';
+  root.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="kicker">${dayLabel}</div>
+        <h2 class="card-title">${sessionTitle}</h2>
+      </div>
+      <div class="card-body">
+        <p>${lang==='en' ? 'Move through the texts in order. Complete the exegetical section before turning to hermeneutics. Use the integration box at the end of each text for group summary.' : '본문을 순서대로 진행하세요. 먼저 주해 부분을 마친 뒤 해석학으로 이동하세요. 각 본문 끝의 통합 박스를 그룹 요약에 사용하세요.'}</p>
+      </div>
+    </div>
+
+    <div class="day-shell">
+      <div class="day-subtabs" data-day="${panelId}">
+        ${arr.map((item, idx) => `<button class="day-subtab ${idx===0?'active':''}" data-day="${panelId}" data-text="${item.id}">${item.ref[lang]}</button>`).join('')}
+      </div>
+      <p class="subtab-note">${sessionDesc}</p>
+      ${arr.map((item, idx) => `
+        <div class="day-subpanel ${idx===0?'active':''}" data-day-panel="${panelId}" data-text-panel="${item.id}">
+          ${renderTextCard(item)}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  root.querySelectorAll('.day-subtab').forEach(btn=>{
+    btn.addEventListener('click', ()=>showDayText(panelId, btn.dataset.text));
+  });
+  attachAutosave(root);
+}
+
+
+function renderStudentGuide(item){
+  const gd = guideData[item.id];
+  const ko = lang==='ko';
+  return `
+      <div class="section-note">${ko?`${item.ref[lang]}을 읽기 전에, 그리고 답을 적는 동안, 자신의 읽기·주해·해석·산출 문장이 어떻게 형성되는지 보도록 돕는 학생용 안내층입니다.`:`This student-only guide helps you see how your reading, exegesis, interpretation, and final output sentence are forming while you work through ${item.ref[lang]}.`}</div>
+      <div class="sg-callout">
+        <div class="sg-label">${ko?'학생 output 점검':'Student Output Check'}</div>
+        <div class="sg-text">${ko?'마지막에는 세 가지를 말할 수 있어야 합니다: ① 이 본문이 실제로 무엇을 말하는가(주해), ② 그것이 지금 여기서 무엇을 요구하는가(해석), ③ 내가 그 결론에 어떻게 도달했는가(사고 과정).':'By the end you should be able to state three things: (1) what this passage is actually saying (exegesis), (2) what that means here and now (interpretation), and (3) how you arrived there (thinking process).'}</div>
+      </div>
+      <div class="sg-grid">
+        <div class="sg-box">
+          <div class="sg-label">${ko?'학습 흐름':'Learning Flow'}</div>
+          <div class="sg-pill-row">
+            <span class="sg-pill blue">${ko?'낯섦':'Strangeness'}</span>
+            <span class="sg-pill blue">${ko?'주해':'Exegesis'}</span>
+            <span class="sg-pill green">${ko?'해석':'Interpretation'}</span>
+            <span class="sg-pill purple">${ko?'통합':'Integration'}</span>
+          </div>
+          <ul class="sg-list">
+            <li>${ko?'먼저, 설명하기 전에 불편함·놀라움·저항이 어디서 생기는지 적으세요.':'First, note where discomfort, surprise, or resistance appears before you explain the passage away.'}</li>
+            <li>${ko?'그다음 역사·문학·문화 맥락을 사용해 본문 세계 안에서 주해 질문에 답하세요.':'Then answer the exegetical questions inside the text world using the historical, literary, and cultural frame.'}</li>
+            <li>${ko?'이후에만 오늘의 공동체와 자기 삶으로 다리를 놓으세요.':'Only after that should you bridge the passage toward your community and present life.'}</li>
+            <li>${ko?'마지막 통합 문장에서는 WHERE–WHO–WHAT을 한 문장으로 묶으세요.':'In the final synthesis sentence, hold together WHERE–WHO–WHAT in one statement.'}</li>
+          </ul>
+        </div>
+        <div class="sg-box">
+          <div class="sg-label">${ko?'읽기가 형성되는 과정':'How Your Reading Forms'}</div>
+          <div class="sg-box-title">${ko?'이 본문의 핵심 긴장':'Central Tension in This Text'}</div>
+          <div class="sg-text">${ko?gd.tension.ko:gd.tension.en}</div>
+          <div class="sg-box-title" style="margin-top:8px">${ko?'가장 흔한 지름길':'Most Common Shortcut'}</div>
+          <div class="sg-text">${ko?gd.shortcut.ko:gd.shortcut.en}</div>
+        </div>
+        <div class="sg-box">
+          <div class="sg-label">${ko?'설명 전 체크':'Before You Explain'}</div>
+          <div class="sg-text">${ko?gd.strange.ko:gd.strange.en}</div>
+          <textarea class="guide-answer save-field" data-key="${item.id}_prearticulate" placeholder="${ko?'설명하기 전에 먼저 떠오른 저항·낯섦·질문을 적으세요.':'Write the resistance, strangeness, or question that surfaced before your explanation.'}"></textarea>
+        </div>
+        <div class="sg-box">
+          <div class="sg-label">${ko?'내 읽기의 출처':'Where My Reading Came From'}</div>
+          <div class="sg-text">${ko?gd.source.ko:gd.source.en}</div>
+          <ul class="sg-list" style="margin-top:8px">
+            <li>${ko?'본문 자체':'The text itself'}</li>
+            <li>${ko?'교회/교리 언어':'Church / doctrinal language'}</li>
+            <li>${ko?'문화적 직관과 상식':'Cultural intuition and common sense'}</li>
+            <li>${ko?'AI 요약 또는 이전 학습':'AI summary or prior learning'}</li>
+          </ul>
+          <textarea class="guide-answer save-field" data-key="${item.id}_source_trace" placeholder="${ko?'내 문장을 형성한 가장 강한 출처를 적으세요.':'Name the strongest source shaping your sentence.'}"></textarea>
+        </div>
+        <div class="sg-box full">
+          <div class="sg-label">${ko?'한 문장 산출':'One-Sentence Output'}</div>
+          <div class="sg-text">${ko?gd.output.ko:gd.output.en}</div>
+          <textarea class="guide-answer save-field" data-key="${item.id}_output_sentence" placeholder="${ko?'주해+해석을 거친 뒤 최종 한 문장을 적으세요.':'After your exegesis and interpretation, write your final one-sentence claim.'}"></textarea>
+        </div>
+        <div class="sg-box">
+          <div class="sg-label">${ko?'성장 점검':'Growth Check'}</div>
+          <ul class="sg-list">
+            <li>${ko?'정답을 보기 전에 먼저 내 읽기 메모를 남겼는가?':'Did I record my own reading before looking for an answer?'}</li>
+            <li>${ko?'내 핵심어가 본문 언어인지 가져온 언어인지 구분했는가?':'Did I distinguish the text’s language from imported language?'}</li>
+            <li>${ko?'주해에서 해석으로 이동할 때 본문을 평면화하지 않았는가?':'Did I move from exegesis to interpretation without flattening the passage?'}</li>
+          </ul>
+        </div>
+        <div class="sg-box">
+          <div class="sg-label">${ko?'AI 멈춤 규칙':'When to Pause AI'}</div>
+          <ul class="sg-list">
+            <li>${ko?'낯섦 메모 전에는 AI에게 의미를 묻지 말 것':'Do not ask AI for meaning before you write your strangeness note.'}</li>
+            <li>${ko?'내 문장의 출처 명명을 AI에 맡기지 말 것':'Do not outsource source naming to AI.'}</li>
+            <li>${ko?'혼란을 즉시 AI로 봉합하지 말 것':'Do not use AI to seal over confusion too quickly.'}</li>
+            <li>${ko?'최종 한 문장을 AI가 먼저 써주게 하지 말 것':'Do not let AI write your final sentence first.'}</li>
+          </ul>
+        </div>
+      </div>`;
+}
+
+function renderTextCard(item){
+  const exeQuestions = item.questions.filter(q=>q.type==='exe').map((q,idx)=>renderQuestion(item.id, q, idx)).join('');
+  const herQuestions = item.questions.filter(q=>q.type==='her').map((q,idx)=>renderQuestion(item.id, q, idx+2)).join('');
+  const sectionTitles = lang==='ko'
+    ? {
+        contextKicker:'섹션 1', contextTitle:'맥락 + 학생 학습 경로', contextText:'먼저 본문 세계와 자신의 읽기 과정을 확인한 뒤 질문으로 들어가세요.',
+        exeKicker:'섹션 2', exeTitle:'주해 질문', exeText:'본문 안에 머물면서 역사·문학·문화 맥락을 사용해 답하세요.',
+        herKicker:'섹션 3', herTitle:'해석학 질문', herText:'주해를 마친 뒤에만 오늘의 공동체와 삶으로 다리를 놓으세요.',
+        intKicker:'섹션 4', intTitle:'통합 문장', intText:'WHERE–WHO–WHAT을 한 문장으로 묶어 최종 산출을 적으세요.'
+      }
+    : {
+        contextKicker:'Section 1', contextTitle:'Context + Student Learning Path', contextText:'Orient yourself in the text world and in your own reading process before moving into the questions.',
+        exeKicker:'Section 2', exeTitle:'Exegetical Questions', exeText:'Stay inside the passage and use the historical, literary, and cultural context to answer.',
+        herKicker:'Section 3', herTitle:'Hermeneutical Questions', herText:'Only after exegesis should you bridge the passage toward community and present life.',
+        intKicker:'Section 4', intTitle:'Integration Sentence', intText:'Hold together WHERE–WHO–WHAT in one final output sentence.'
+      };
+  return `
+    <article class="text-card">
+      <div class="text-top">
+        <div class="ref">${item.ref[lang]}</div>
+        <h3 class="text-title">${item.title[lang]}</h3>
+        <div class="text-desc">${item.desc[lang]}</div>
+      </div>
+      <div class="text-body">
+        <div class="toggle-stack">
+          <details class="toggle-section" open>
+            <summary>
+              <div>
+                <div class="toggle-kicker">${sectionTitles.contextKicker}</div>
+                <div class="toggle-title">${sectionTitles.contextTitle}</div>
+                <div class="toggle-summary-text">${sectionTitles.contextText}</div>
+              </div>
+              <div class="toggle-arrow">▾</div>
+            </summary>
+            <div class="toggle-body">
+              <div class="ctx-grid" style="margin:0 0 12px">
+                <div class="ctx"><div class="label">${t('labels.historical')}</div><div class="value">${item.historical[lang]}</div></div>
+                <div class="ctx"><div class="label">${t('labels.literary')}</div><div class="value">${item.literary[lang]}</div></div>
+                <div class="ctx"><div class="label">${t('labels.cultural')}</div><div class="value">${item.cultural[lang]}</div></div>
+              </div>
+              ${renderStudentGuide(item)}
+            </div>
+          </details>
+
+          <details class="toggle-section">
+            <summary>
+              <div>
+                <div class="toggle-kicker">${sectionTitles.exeKicker}</div>
+                <div class="toggle-title">${sectionTitles.exeTitle}</div>
+                <div class="toggle-summary-text">${sectionTitles.exeText}</div>
+              </div>
+              <div class="toggle-arrow">▾</div>
+            </summary>
+            <div class="toggle-body">
+              <div class="workflow" style="margin-bottom:10px">
+                <span class="step exe">1. ${t('labels.workflowExe')}</span>
+                <span class="step exe">2. ${t('labels.workflowExe')}</span>
+              </div>
+              ${exeQuestions}
+            </div>
+          </details>
+
+          <details class="toggle-section">
+            <summary>
+              <div>
+                <div class="toggle-kicker">${sectionTitles.herKicker}</div>
+                <div class="toggle-title">${sectionTitles.herTitle}</div>
+                <div class="toggle-summary-text">${sectionTitles.herText}</div>
+              </div>
+              <div class="toggle-arrow">▾</div>
+            </summary>
+            <div class="toggle-body">
+              <div class="workflow" style="margin-bottom:10px">
+                <span class="step her">3. ${t('labels.workflowHer')}</span>
+                <span class="step her">4. ${t('labels.workflowHer')}</span>
+              </div>
+              ${herQuestions}
+            </div>
+          </details>
+
+          <details class="toggle-section">
+            <summary>
+              <div>
+                <div class="toggle-kicker">${sectionTitles.intKicker}</div>
+                <div class="toggle-title">${sectionTitles.intTitle}</div>
+                <div class="toggle-summary-text">${sectionTitles.intText}</div>
+              </div>
+              <div class="toggle-arrow">▾</div>
+            </summary>
+            <div class="toggle-body">
+              <div class="workflow" style="margin-bottom:10px">
+                <span class="step int">5. ${t('labels.workflowInt')}</span>
+              </div>
+              <div class="integration" style="margin-top:0">
+                <div class="ititle">${t('labels.integration')}</div>
+                <div class="qtext">${t('labels.integrationPrompt')}</div>
+                <textarea class="answer save-field" data-key="${item.id}_integration" placeholder="${t('labels.answer')}"></textarea>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderQuestion(id, q, idx){
+  const typeCls = q.type === 'exe' ? 'exe' : 'her';
+  return `
+    <div class="question">
+      <div class="qhead">
+        <div class="qtype ${typeCls}">${q.type === 'exe' ? t('labels.exe') : t('labels.her')}</div>
+        <div class="qfocus">${q.focus[lang]}</div>
+      </div>
+      <div class="qtext">${q.q[lang]}</div>
+      <div class="qguide"><strong>${t('labels.guide')}:</strong> ${q.guide[lang]}</div>
+      <textarea class="answer save-field" data-key="${id}_q${idx+1}" placeholder="${t('labels.answer')}"></textarea>
+    </div>
+  `;
+}
+
+function showDayText(day, textId){
+  const panel = document.getElementById(`panel-${day}`);
+  if(!panel) return;
+  panel.querySelectorAll('.day-subtab').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.text===textId);
+  });
+  panel.querySelectorAll('.day-subpanel').forEach(sub=>{
+    sub.classList.toggle('active', sub.dataset.textPanel===textId);
+  });
+}
+
+function buildWorkspace(){
+  const w = ui[lang].workspace;
+  document.getElementById('panel-workspace').innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div class="kicker">${lang==='en'?'Plenary synthesis':'전체 종합'}</div>
+        <h2 class="card-title">${w.title}</h2>
+      </div>
+      <div class="card-body">
+        <p>${w.sub}</p>
+        <div class="question"><div class="qtext">1. ${w.prompt1}</div><textarea class="answer save-field" data-key="workspace_1" placeholder="${t('labels.answer')}"></textarea></div>
+        <div class="question"><div class="qtext">2. ${w.prompt2}</div><textarea class="answer save-field" data-key="workspace_2" placeholder="${t('labels.answer')}"></textarea></div>
+        <div class="question"><div class="qtext">3. ${w.prompt3}</div><textarea class="answer save-field" data-key="workspace_3" placeholder="${t('labels.answer')}"></textarea></div>
+      </div>
+    </div>
+  `;
+  attachAutosave(document.getElementById('panel-workspace'));
+}
+
+function attachAutosave(root){
+  root.querySelectorAll('.save-field').forEach(el=>{
+    const key = storePrefix + el.dataset.key;
+    el.value = localStorage.getItem(key) || '';
+    el.addEventListener('input', ()=>{
+      localStorage.setItem(key, el.value);
+      updateProgress();
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const fields = document.querySelectorAll('.save-field');
+  const total = fields.length;
+  let completed = 0;
+  fields.forEach(f=>{ if((f.value || '').trim()) completed++; });
+  const pct = total ? Math.round((completed/total)*100) : 0;
+  const bar = document.getElementById('progressBar');
+  const completedEl = document.getElementById('statCompleted');
+  const totalEl = document.getElementById('statTotal');
+  if(bar) bar.style.width = pct + '%';
+  if(completedEl) completedEl.textContent = completed;
+  if(totalEl) totalEl.textContent = total;
+}
+
+function exportNotes(){
+  const payload = [];
+  document.querySelectorAll('.save-field').forEach(el=>{
+    payload.push(`${el.dataset.key}\n${'-'.repeat(el.dataset.key.length)}\n${el.value || ''}\n`);
+  });
+  const blob = new Blob([payload.join('\n')], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `BH_W6_inclass_notes_${lang}.txt`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  alert(t('labels.exportDone'));
+}
+
+function resetNotes(){
+  if(!confirm(t('labels.resetConfirm'))) return;
+  Object.keys(localStorage).forEach(k=>{ if(k.startsWith(storePrefix)) localStorage.removeItem(k); });
+  document.querySelectorAll('.save-field').forEach(el=>el.value='');
+  updateProgress();
+}
+
+function render(){
+  document.documentElement.lang = lang;
+  document.getElementById('brandTitle').textContent = ui[lang].brandTitle;
+  document.getElementById('brandSub').textContent = ui[lang].brandSub;
+  document.getElementById('heroEyebrow').textContent = ui[lang].heroEyebrow;
+  document.getElementById('heroTitle').textContent = ui[lang].heroTitle;
+  document.getElementById('heroText').textContent = ui[lang].heroText;
+  document.getElementById('footerNote').textContent = ui[lang].footer;
+  buildTabs();
+  buildOverview();
+  buildSession('tuesday', texts.tuesday, lang==='en' ? 'Tuesday' : '화요일');
+  buildSession('friday', texts.friday, lang==='en' ? 'Friday' : '금요일');
+  buildWorkspace();
+  const activePanel = document.querySelector('.panel.active')?.id?.replace('panel-','') || 'overview';
+  showTab(activePanel);
+  document.querySelectorAll('.lang-btn').forEach(btn=>btn.classList.toggle('active', btn.dataset.lang===lang));
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn=>btn.addEventListener('click', ()=>{ lang = btn.dataset.lang; render(); }));
+render();
+</script>
+</body>
+</html>
